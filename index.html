@@ -71,17 +71,27 @@
     padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--pine-raised);
   }
   .dish { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .dish .spots { font-weight: 400; font-size: 14px; color: var(--muted); }
   .box { position: relative; min-width: 0; }
   li input[type=text] { font-size: 17px; padding: 10px 34px 10px 12px; }
-  li input.note-input { grid-column: 1 / -1; font-size: 15px; padding: 8px 12px; background: transparent; border-style: dashed; }
+  li input.note-input { font-size: 15px; padding: 8px 12px; background: transparent; border-style: dashed; min-width: 0; }
   li input.note-input:not(:placeholder-shown) { border-style: solid; color: var(--cream); }
-  li.filled .box input[type=text] { color: var(--pav); border-color: #3d6b5c; }
+
+  /* One spot: dish on the left, name on the right, details underneath */
+  li.single .entries, li.single .entry { display: contents; }
+  li.single input.note-input { grid-column: 1 / -1; }
+  /* Several spots: dish title on top, then one line per spot (name + details) */
+  li.multi { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+  li.multi .entries { display: grid; gap: 8px; }
+  li.multi .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; align-items: center; }
+
+  .entry.filled .box input[type=text] { color: var(--pav); border-color: #3d6b5c; }
   .tick {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     font-weight: 800; color: var(--mint); pointer-events: none; opacity: 0; transition: opacity .2s;
   }
-  li.filled .tick { opacity: 1; }
-  li.saving .tick { opacity: .4; }
+  .entry.filled .tick { opacity: 1; }
+  .entry.saving .tick { opacity: .4; }
 
   button {
     font: inherit; font-weight: 600; font-size: 15px; border: 0; border-radius: 99px; cursor: pointer;
@@ -249,11 +259,36 @@
     return input;
   }
 
+  // One green box per dish; dishes with several spots (Nibbles, Cocktails, Salad...) list each spot inside it.
+  const groups = new Map(); // "section|dish" -> { li, title, count, entries }
+  const groupKey = row => row.section + "|" + row.dish.trim().toLowerCase();
+
+  function groupFor(row) {
+    const gk = groupKey(row);
+    let g = groups.get(gk);
+    if (!g) {
+      const li = document.createElement("li");
+      const title = document.createElement("div");
+      title.className = "dish";
+      const label = document.createElement("span");
+      label.textContent = row.dish;
+      const count = document.createElement("small");
+      count.className = "spots";
+      title.append(label, count);
+      const entries = document.createElement("div");
+      entries.className = "entries";
+      li.append(title, entries);
+      $("list-" + row.section).appendChild(li);
+      g = { li, count, entries };
+      groups.set(gk, g);
+    }
+    return g;
+  }
+
   function makeRow(row) {
-    const li = document.createElement("li");
-    const dish = document.createElement("div");
-    dish.className = "dish";
-    dish.textContent = row.dish;
+    const g = groupFor(row);
+    const entry = document.createElement("div");
+    entry.className = "entry";
     const box = document.createElement("div");
     box.className = "box";
     const input = makeInput(row, "name", { max: 40, placeholder: "Your name", label: "Who's bringing " + row.dish });
@@ -262,28 +297,33 @@
     box.append(input, tick);
     const note = makeInput(row, "note", { max: 80, placeholder: ask(row.dish), label: "What exactly for " + row.dish });
     note.className = "note-input";
-    li.append(dish, box, note);
-    els.set(row.id, { li, inputs: { name: input, note } });
-    return li;
+    entry.append(box, note);
+    g.entries.appendChild(entry);
+    els.set(row.id, { entry, group: groupKey(row), inputs: { name: input, note } });
   }
 
   function render() {
     const seen = new Set();
-    for (const sec of ["arrival", "lunch", "extras"]) {
-      const ul = $("list-" + sec);
-      for (const row of rows.filter(r => r.section === sec)) {
-        seen.add(row.id);
-        let el = els.get(row.id);
-        if (!el) { ul.appendChild(makeRow(row)); el = els.get(row.id); }
-        for (const field of ["name", "note"]) {
-          const inp = el.inputs[field], k = key(row.id, field);
-          const busy = document.activeElement === inp || timers.has(k) || saving.has(k);
-          if (!busy && inp.value !== (row[field] || "")) inp.value = row[field] || "";
-        }
-        el.li.classList.toggle("filled", !!el.inputs.name.value.trim());
+    for (const row of rows) {
+      seen.add(row.id);
+      if (!els.has(row.id)) makeRow(row);
+      const el = els.get(row.id);
+      for (const field of ["name", "note"]) {
+        const inp = el.inputs[field], k = key(row.id, field);
+        const busy = document.activeElement === inp || timers.has(k) || saving.has(k);
+        if (!busy && inp.value !== (row[field] || "")) inp.value = row[field] || "";
       }
+      el.entry.classList.toggle("filled", !!el.inputs.name.value.trim());
     }
-    for (const [id, el] of els) if (!seen.has(id)) { el.li.remove(); els.delete(id); }
+    for (const [id, el] of els) if (!seen.has(id)) { el.entry.remove(); els.delete(id); }
+    for (const [gk, g] of groups) {
+      const n = g.entries.children.length;
+      if (!n) { g.li.remove(); groups.delete(gk); continue; }
+      g.li.classList.toggle("multi", n > 1);
+      g.li.classList.toggle("single", n === 1);
+      const left = [...g.entries.children].filter(e => !e.classList.contains("filled")).length;
+      g.count.textContent = n > 1 ? (left ? ` · ${left} of ${n} spots free` : " · all taken") : "";
+    }
     const done = rows.filter(r => r.name).length;
     $("barFill").style.width = rows.length ? (100 * done / rows.length) + "%" : "0";
     $("progressText").textContent = rows.length
@@ -297,8 +337,8 @@
     const el = els.get(id), row = rows.find(r => r.id === id);
     if (!el || !row) return;
     const value = el.inputs[field].value.trim();
-    if (value === (row[field] || "")) { el.li.classList.toggle("filled", !!el.inputs.name.value.trim()); return; }
-    saving.add(k); el.li.classList.add("saving");
+    if (value === (row[field] || "")) { el.entry.classList.toggle("filled", !!el.inputs.name.value.trim()); return; }
+    saving.add(k); el.entry.classList.add("saving");
     try {
       const r = await fetch(API + "?id=eq." + id, {
         method: "PATCH", headers: { ...HEAD, Prefer: "return=minimal" }, body: JSON.stringify({ [field]: value })
@@ -314,7 +354,7 @@
     } catch (e) {
       toast("That didn't save. Check your connection and try again.");
     }
-    saving.delete(k); el.li.classList.remove("saving");
+    saving.delete(k); el.entry.classList.remove("saving");
     render();
   }
 
