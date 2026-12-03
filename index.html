@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1d1b1a">
+<meta name="theme-color" content="#f8d6d3">
 <title>Christmas Lunch: Who's Bringing What</title>
 <meta property="og:title" content="Christmas Lunch: who's bringing what">
 <meta property="og:description" content="Pop your name next to what you're bringing on the 25th.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Poppins:wght@400;600;800&display=swap">
 <style>
   /* Same look as the invite: pine ground, cream type, cherry and pavlova-pink accents. */
   :root {
-    --pine: #1d1b1a; --pine-raised: #2c2826; --pine-deep: #141211; --line: #4a433d;
-    --cream: #f7efe3; --muted: #d2c8ba; --cherry: #e0714a; --cherry-ink: #2a120a;
-    --pav: #f4bfa2; --gold: #f2c25b; --mint: #b1c283;
-    --display: "Shrikhand", Georgia, serif;
-    --body: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-    color-scheme: dark;
+    --pine: #f8d6d3; --pine-raised: #fdecea; --pine-deep: #fffaf8; --line: #e8b4b2;
+    --cream: #6f1424; --muted: #8c4753; --cherry: #d62839; --cherry-ink: #fff3ef;
+    --pav: #d62839; --gold: #1e6a49; --mint: #1e6a49;
+    --display: "Abril Fatface", Georgia, serif;
+    --body: "Poppins", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { background: var(--pine); }
@@ -53,7 +53,7 @@
     width: 100%; font: inherit; font-size: 18px; color: var(--cream); background: var(--pine-deep);
     border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0;
   }
-  input[type=text]::placeholder { color: #9a9084; }
+  input[type=text]::placeholder { color: #b58f92; }
   input[type=text]:focus { outline: none; border-color: var(--gold); }
   .hint { margin: 0; font-size: 14px; color: var(--muted); }
 
@@ -85,7 +85,7 @@
   li.multi .entries { display: grid; gap: 8px; }
   li.multi .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; align-items: center; }
 
-  .entry.filled .box input[type=text] { color: var(--pav); border-color: #5b534b; }
+  .entry.filled .box input[type=text] { color: var(--pav); border-color: #dba5a5; }
   .tick {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     font-weight: 800; color: var(--mint); pointer-events: none; opacity: 0; transition: opacity .2s;
@@ -108,7 +108,7 @@
 
   .add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; padding-top: 6px; }
   @media (max-width: 480px) { .add { grid-template-columns: 1fr 1fr; } .add button { grid-column: 1 / -1; } }
-  .add button { background: var(--gold); color: #2b1d02; }
+  .add button { background: var(--gold); color: #fff3ef; }
 
   .note {
     background: var(--cherry); color: var(--cherry-ink); border-radius: 16px; padding: 16px 18px;
@@ -133,6 +133,10 @@
   .embed body { padding: 0; }
   .embed .wrap { padding: 0 0 8px; max-width: none; }
   .embed .lights, .embed header, .embed .note { display: none; }
+  /* light scheme fixes */
+  .toast { color: #fff3ef; }
+  li.multi .box input[type=text] { font-size: 15.5px; padding-right: 10px; }
+  li.multi .entry.filled .box input[type=text] { padding-right: 30px; }
 </style>
 <script>
   const EMBED = new URLSearchParams(location.search).has("embed");
@@ -143,12 +147,12 @@
 <div class="wrap">
   <svg class="lights" viewBox="0 0 560 60" aria-hidden="true">
     <path d="M0 10 Q 70 48 140 20 T 280 20 T 420 20 T 560 10"/>
-    <circle cx="30" cy="24" r="6.5" fill="#e0714a"/><circle cx="72" cy="34" r="6.5" fill="#f2c25b"/>
-    <circle cx="112" cy="30" r="6.5" fill="#fff3d6"/><circle cx="168" cy="18" r="6.5" fill="#b1c283"/>
-    <circle cx="210" cy="30" r="6.5" fill="#e0714a"/><circle cx="252" cy="26" r="6.5" fill="#f2c25b"/>
-    <circle cx="308" cy="17" r="6.5" fill="#fff3d6"/><circle cx="350" cy="30" r="6.5" fill="#b1c283"/>
-    <circle cx="392" cy="26" r="6.5" fill="#e0714a"/><circle cx="448" cy="17" r="6.5" fill="#f2c25b"/>
-    <circle cx="490" cy="28" r="6.5" fill="#fff3d6"/><circle cx="532" cy="20" r="6.5" fill="#b1c283"/>
+    <circle cx="30" cy="24" r="6.5" fill="#d62839"/><circle cx="72" cy="34" r="6.5" fill="#1e6a49"/>
+    <circle cx="112" cy="30" r="6.5" fill="#ffffff"/><circle cx="168" cy="18" r="6.5" fill="#f2b441"/>
+    <circle cx="210" cy="30" r="6.5" fill="#d62839"/><circle cx="252" cy="26" r="6.5" fill="#1e6a49"/>
+    <circle cx="308" cy="17" r="6.5" fill="#ffffff"/><circle cx="350" cy="30" r="6.5" fill="#f2b441"/>
+    <circle cx="392" cy="26" r="6.5" fill="#d62839"/><circle cx="448" cy="17" r="6.5" fill="#1e6a49"/>
+    <circle cx="490" cy="28" r="6.5" fill="#ffffff"/><circle cx="532" cy="20" r="6.5" fill="#f2b441"/>
   </svg>
 
   <header>
