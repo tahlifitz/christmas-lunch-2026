@@ -115,7 +115,9 @@
   .cap.centre { text-align: center; }
   .cap.centre .cap-in { justify-items: center; }
   .cap .big { font-family: var(--display); font-size: clamp(46px, 14vw, 78px); line-height: 1; color: var(--cream); }
-  .cap h3 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
+  h2.plain { display: block; letter-spacing: normal; text-transform: none; color: inherit; }
+  h2.plain::after { content: none; }
+  .cap h2.plain { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
   .cap p { color: #e6efe9; }
   .cap .time { font-family: var(--display); color: var(--pav); font-size: clamp(54px, 16vw, 76px); line-height: 1; }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; text-shadow: none; }
@@ -143,7 +145,7 @@
   /* After the fly-through: still night outside */
   .after { background: linear-gradient(var(--night-sky), #0b1f2c); }
   .after .scene:first-child { padding-top: 56px; }
-  .us { font-family: var(--display); font-size: 34px; line-height: 1.05; color: var(--pav); margin: 0; font-weight: 400; }
+  h2.plain.us { font-family: var(--display); font-size: 34px; line-height: 1.05; color: var(--pav); margin: 0; font-weight: 400; }
 
   /* ---------- Scenes ---------- */
   .scene { display: grid; gap: 18px; padding-block: 44px; }
@@ -196,7 +198,7 @@
   /* ---------- Bad Santa tab ---------- */
   .panel-pad { padding-block: 12px 56px; }
   .santa { background: var(--cherry); color: var(--cherry-ink); border-radius: 18px; padding: 22px 20px; display: grid; gap: 14px; }
-  .santa h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: #fff4ea; }
+  .santa h2.plain { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: #fff4ea; }
   .santa ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
   .santa li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
   .santa li::before {
@@ -303,14 +305,14 @@
         <div class="cap" data-from="2.08" data-to="2.47">
           <div class="cap-in">
             <div class="time">1pm</div>
-            <h3>Cocktails on arrival</h3>
+            <h2 class="plain">Cocktails on arrival</h2>
             <p>Charcuterie, prawns and nibbles.</p>
           </div>
         </div>
         <div class="cap" data-from="2.53" data-to="2.95">
           <div class="cap-in">
             <div class="time">4ish</div>
-            <h3>Late lunch</h3>
+            <h2 class="plain">Late lunch</h2>
             <p>Christmas ham, goat's cheese tart, spit roast, potato bake, salads, a killer pavlova and desserts.</p>
             <p style="font-style: italic; font-size: 15px">As usual, we'll probably eat 'lunch' around 4 or 5ish.</p>
           </div>
@@ -318,7 +320,7 @@
         <div class="cap" data-from="3.10" data-to="99">
           <div class="cap-in">
             <div class="time">3am</div>
-            <h3>Firepit and karaoke</h3>
+            <h2 class="plain">Firepit and karaoke</h2>
           </div>
         </div>
 
@@ -331,7 +333,7 @@
     <div class="after">
       <div class="wrap">
         <section class="scene">
-          <h3 class="us" data-reveal>Us at 3am</h3>
+          <h2 class="plain us" data-reveal>Us at 3am</h2>
           <div class="clips" data-reveal>
             <figure class="wide"><video src="media/fireside.mp4" poster="media/fireside.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
             <figure class="tall"><video src="media/mic.mp4" poster="media/mic.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
@@ -370,7 +372,7 @@
 
   <div class="panel panel-pad wrap" id="panel-santa" role="tabpanel" aria-labelledby="tab-santa" hidden>
     <div class="santa">
-      <h3>Bad Santa</h3>
+      <h2 class="plain">Bad Santa</h2>
       <p class="lede">Bring something from your house you no longer want, or an unwanted gift.</p>
       <ol>
         <li><span>Everyone picks a number out of a hat.</span></li>
