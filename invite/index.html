@@ -217,7 +217,7 @@
     <p>Pop your name next to what you're bringing, so we don't end up with six potato bakes.</p>
     <a class="signup" href="https://tahlifitz.github.io/christmas-lunch-2026/">Food sign-up</a>
     <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
-    <audio id="song" src="../jingle-bells.mp3" preload="none"></audio>
+    <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
   </section>
 
   <footer>
@@ -230,7 +230,25 @@
 (() => {
   const song = document.getElementById("song"), btn = document.getElementById("musicBtn");
   const set = on => { btn.textContent = on ? "❚❚ Pause the music" : "♪ Play some Christmas"; btn.setAttribute("aria-pressed", String(on)); };
-  btn.addEventListener("click", () => { if (song.paused) song.play().catch(() => set(false)); else song.pause(); });
+  let userStopped = false;
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    if (song.paused) { userStopped = false; song.play().catch(() => set(false)); }
+    else { userStopped = true; song.pause(); }
+  });
+  // Try to start straight away. Most browsers block sound until the visitor taps,
+  // so if that fails, start on their first tap or key press anywhere on the page.
+  song.preload = "auto";
+  const kick = e => {
+    if (btn.contains(e.target)) return; // the button handles its own tap
+    window.removeEventListener("pointerdown", kick, true);
+    window.removeEventListener("keydown", kick, true);
+    if (song.paused && !userStopped) song.play().catch(() => {});
+  };
+  song.play().catch(() => {
+    window.addEventListener("pointerdown", kick, true);
+    window.addEventListener("keydown", kick, true);
+  });
   song.addEventListener("play", () => set(true));
   song.addEventListener("pause", () => set(false));
   song.addEventListener("ended", () => set(false));
