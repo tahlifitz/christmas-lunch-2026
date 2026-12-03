@@ -67,13 +67,15 @@
 
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   li {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 12px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 8px 12px;
     padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--pine-raised);
   }
   .dish { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
   .box { position: relative; min-width: 0; }
   li input[type=text] { font-size: 17px; padding: 10px 34px 10px 12px; }
-  li.filled input[type=text] { color: var(--pav); border-color: #3d6b5c; }
+  li input.note-input { grid-column: 1 / -1; font-size: 15px; padding: 8px 12px; background: transparent; border-style: dashed; }
+  li input.note-input:not(:placeholder-shown) { border-style: solid; color: var(--cream); }
+  li.filled .box input[type=text] { color: var(--pav); border-color: #3d6b5c; }
   .tick {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     font-weight: 800; color: var(--mint); pointer-events: none; opacity: 0; transition: opacity .2s;
@@ -152,7 +154,7 @@
     <p id="progressText">Loading the list…</p>
   </div>
 
-  <p class="hint">Type your name in the box next to anything you're bringing. It saves by itself.</p>
+  <p class="hint">Type your name next to anything you're bringing, and what exactly in the box underneath (which cocktail, what kind of salad). It all saves by itself.</p>
 
   <section>
     <h2>Arrival <small>1pm</small></h2>
@@ -210,7 +212,7 @@
 
   async function load() {
     try {
-      const r = await fetch(API + "?select=id,section,dish,name,sort&order=section.asc,sort.asc,id.asc", { headers: HEAD, cache: "no-store" });
+      const r = await fetch(API + "?select=id,section,dish,name,note,sort&order=section.asc,sort.asc,id.asc", { headers: HEAD, cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       rows = await r.json();
       setStatus("");
@@ -220,6 +222,33 @@
     }
   }
 
+  // What the second box asks, by dish.
+  const ASK = {
+    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?",
+    "Dessert": "Which dessert?", "Charcuterie": "Anything in particular?", "Prawns": "How many?",
+    "Soft drinks": "Which ones?", "Bread": "What kind?"
+  };
+  const ask = dish => ASK[dish] || "What are you bringing? (optional)";
+  const key = (id, field) => id + ":" + field;
+
+  function makeInput(row, field, opts) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = field + "-" + row.id;
+    input.maxLength = opts.max;
+    input.placeholder = opts.placeholder;
+    input.setAttribute("aria-label", opts.label);
+    input.autocomplete = "off";
+    input.addEventListener("input", () => {
+      const k = key(row.id, field);
+      clearTimeout(timers.get(k));
+      timers.set(k, setTimeout(() => save(row.id, field), 900));
+    });
+    input.addEventListener("change", () => save(row.id, field));
+    input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+    return input;
+  }
+
   function makeRow(row) {
     const li = document.createElement("li");
     const dish = document.createElement("div");
@@ -227,24 +256,14 @@
     dish.textContent = row.dish;
     const box = document.createElement("div");
     box.className = "box";
-    const input = document.createElement("input");
-    input.type = "text";
-    input.id = "who-" + row.id;
-    input.maxLength = 40;
-    input.placeholder = "Your name";
-    input.setAttribute("aria-label", "Who's bringing " + row.dish);
-    input.autocomplete = "off";
+    const input = makeInput(row, "name", { max: 40, placeholder: "Your name", label: "Who's bringing " + row.dish });
     const tick = document.createElement("span");
     tick.className = "tick"; tick.textContent = "✓"; tick.setAttribute("aria-hidden", "true");
     box.append(input, tick);
-    li.append(dish, box);
-    input.addEventListener("input", () => {
-      clearTimeout(timers.get(row.id));
-      timers.set(row.id, setTimeout(() => save(row.id), 900));
-    });
-    input.addEventListener("change", () => save(row.id));
-    input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
-    els.set(row.id, { li, input });
+    const note = makeInput(row, "note", { max: 80, placeholder: ask(row.dish), label: "What exactly for " + row.dish });
+    note.className = "note-input";
+    li.append(dish, box, note);
+    els.set(row.id, { li, inputs: { name: input, note } });
     return li;
   }
 
@@ -256,9 +275,12 @@
         seen.add(row.id);
         let el = els.get(row.id);
         if (!el) { ul.appendChild(makeRow(row)); el = els.get(row.id); }
-        const busy = document.activeElement === el.input || timers.has(row.id) || saving.has(row.id);
-        if (!busy && el.input.value !== row.name) el.input.value = row.name;
-        el.li.classList.toggle("filled", !!el.input.value.trim());
+        for (const field of ["name", "note"]) {
+          const inp = el.inputs[field], k = key(row.id, field);
+          const busy = document.activeElement === inp || timers.has(k) || saving.has(k);
+          if (!busy && inp.value !== (row[field] || "")) inp.value = row[field] || "";
+        }
+        el.li.classList.toggle("filled", !!el.inputs.name.value.trim());
       }
     }
     for (const [id, el] of els) if (!seen.has(id)) { el.li.remove(); els.delete(id); }
@@ -269,25 +291,30 @@
       : "Loading the list…";
   }
 
-  async function save(id) {
-    clearTimeout(timers.get(id)); timers.delete(id);
+  async function save(id, field) {
+    const k = key(id, field);
+    clearTimeout(timers.get(k)); timers.delete(k);
     const el = els.get(id), row = rows.find(r => r.id === id);
     if (!el || !row) return;
-    const value = el.input.value.trim();
-    if (value === row.name) { el.li.classList.toggle("filled", !!value); return; }
-    saving.add(id); el.li.classList.add("saving");
+    const value = el.inputs[field].value.trim();
+    if (value === (row[field] || "")) { el.li.classList.toggle("filled", !!el.inputs.name.value.trim()); return; }
+    saving.add(k); el.li.classList.add("saving");
     try {
       const r = await fetch(API + "?id=eq." + id, {
-        method: "PATCH", headers: { ...HEAD, Prefer: "return=minimal" }, body: JSON.stringify({ name: value })
+        method: "PATCH", headers: { ...HEAD, Prefer: "return=minimal" }, body: JSON.stringify({ [field]: value })
       });
       if (!r.ok) throw new Error(r.status);
-      row.name = value;
-      remember(value);
-      if (value) toast(`Thanks ${value}! ${row.dish} is on you`);
+      row[field] = value;
+      if (field === "name") {
+        remember(value);
+        if (value) toast(`Thanks ${value}! ${row.dish} is on you`);
+      } else if (value) {
+        toast("Saved");
+      }
     } catch (e) {
       toast("That didn't save. Check your connection and try again.");
     }
-    saving.delete(id); el.li.classList.remove("saving");
+    saving.delete(k); el.li.classList.remove("saving");
     render();
   }
 
