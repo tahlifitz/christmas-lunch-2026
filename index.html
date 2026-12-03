@@ -48,10 +48,7 @@
   .bar i { display: block; height: 100%; width: 0; background: var(--mint); border-radius: 99px; transition: width .4s ease; }
   .progress p { margin: 0; font-size: 15px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 
-  .me {
-    background: var(--pine-raised); border-radius: 16px; padding: 16px; display: grid; gap: 8px;
-  }
-  label { font-weight: 600; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+    label { font-weight: 600; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
   input[type=text] {
     width: 100%; font: inherit; font-size: 18px; color: var(--cream); background: var(--pine-deep);
     border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0;
@@ -70,28 +67,29 @@
 
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   li {
-    display: flex; align-items: center; gap: 12px; justify-content: space-between;
-    padding: 12px 12px 12px 16px; border-radius: 14px; background: var(--pine-raised); min-height: 60px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 12px;
+    padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--pine-raised);
   }
-  li.taken { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
-  li.mine { box-shadow: inset 0 0 0 1.5px var(--mint); }
   .dish { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-  .who { display: block; font-weight: 400; font-size: 15px; color: var(--pav); }
-  li.taken .dish { color: var(--muted); }
-  li.taken .who::before { content: "✓ "; color: var(--mint); }
+  .box { position: relative; min-width: 0; }
+  li input[type=text] { font-size: 17px; padding: 10px 34px 10px 12px; }
+  li.filled input[type=text] { color: var(--pav); border-color: #3d6b5c; }
+  .tick {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font-weight: 800; color: var(--mint); pointer-events: none; opacity: 0; transition: opacity .2s;
+  }
+  li.filled .tick { opacity: 1; }
+  li.saving .tick { opacity: .4; }
 
   button {
     font: inherit; font-weight: 600; font-size: 15px; border: 0; border-radius: 99px; cursor: pointer;
     padding: 9px 16px; white-space: nowrap; flex-shrink: 0;
   }
-  .claim { background: var(--cherry); color: var(--cherry-ink); }
-  .claim:hover { background: #f4767a; }
-  .undo { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
-  .undo:hover { color: var(--cream); }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   button[disabled] { opacity: .5; cursor: default; }
 
-  .add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; padding-top: 6px; }
+  @media (max-width: 480px) { .add { grid-template-columns: 1fr 1fr; } .add button { grid-column: 1 / -1; } }
   .add button { background: var(--gold); color: #2b1d02; }
 
   .note {
@@ -136,11 +134,7 @@
     <p id="progressText">Loading the list…</p>
   </div>
 
-  <div class="me">
-    <label for="myName">Your name</label>
-    <input type="text" id="myName" maxlength="40" autocomplete="given-name" placeholder="e.g. Aunty Sue">
-    <p class="hint">Type your name once, then tap <b>I'll bring it</b> next to anything you're bringing.</p>
-  </div>
+  <p class="hint">Type your name in the box next to anything you're bringing. It saves by itself.</p>
 
   <section>
     <h2>Arrival <small>1pm</small></h2>
@@ -154,7 +148,8 @@
     <h2>Extras</h2>
     <ul id="list-extras"></ul>
     <form class="add" id="addForm" autocomplete="off">
-      <input type="text" id="addDish" maxlength="60" placeholder="Bringing something else? Add it here">
+      <input type="text" id="addDish" maxlength="60" placeholder="Something else?" aria-label="Something else you're bringing">
+      <input type="text" id="addName" maxlength="40" placeholder="Your name" aria-label="Your name">
       <button type="submit" id="addBtn">Add</button>
     </form>
   </section>
@@ -174,19 +169,15 @@
   const KEY = "sb_publishable_sdjapr-EKG5W7Qix_6tx_w_l-cYeCTi";
   const HEAD = { apikey: KEY, "Content-Type": "application/json" };
   const NAME_KEY = "xmas-lunch-name";
+  const $ = id => document.getElementById(id);
 
   let rows = [];
-  let busy = false;
-  const $ = id => document.getElementById(id);
-  const nameInput = $("myName");
+  const els = new Map();      // row id -> { li, input }
+  const timers = new Map();   // row id -> pending save timer
+  const saving = new Set();   // row ids with a save in flight
 
-  try { nameInput.value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
-  nameInput.addEventListener("input", () => {
-    try { localStorage.setItem(NAME_KEY, nameInput.value.trim()); } catch (e) {}
-    render();
-  });
-  const myName = () => nameInput.value.trim();
-  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  try { $("addName").value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+  const remember = v => { try { if (v) localStorage.setItem(NAME_KEY, v); } catch (e) {} };
 
   let toastTimer;
   function toast(msg) {
@@ -207,40 +198,48 @@
     }
   }
 
+  function makeRow(row) {
+    const li = document.createElement("li");
+    const dish = document.createElement("div");
+    dish.className = "dish";
+    dish.textContent = row.dish;
+    const box = document.createElement("div");
+    box.className = "box";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "who-" + row.id;
+    input.maxLength = 40;
+    input.placeholder = "Your name";
+    input.setAttribute("aria-label", "Who's bringing " + row.dish);
+    input.autocomplete = "off";
+    const tick = document.createElement("span");
+    tick.className = "tick"; tick.textContent = "✓"; tick.setAttribute("aria-hidden", "true");
+    box.append(input, tick);
+    li.append(dish, box);
+    input.addEventListener("input", () => {
+      clearTimeout(timers.get(row.id));
+      timers.set(row.id, setTimeout(() => save(row.id), 900));
+    });
+    input.addEventListener("change", () => save(row.id));
+    input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+    els.set(row.id, { li, input });
+    return li;
+  }
+
   function render() {
-    if (busy) return;
-    const me = myName();
+    const seen = new Set();
     for (const sec of ["arrival", "lunch", "extras"]) {
       const ul = $("list-" + sec);
-      ul.replaceChildren();
       for (const row of rows.filter(r => r.section === sec)) {
-        const li = document.createElement("li");
-        const left = document.createElement("div");
-        left.className = "dish";
-        left.textContent = row.dish;
-        if (row.name) {
-          li.classList.add("taken");
-          const who = document.createElement("span");
-          who.className = "who";
-          who.textContent = row.name;
-          left.appendChild(who);
-        }
-        li.appendChild(left);
-        if (!row.name) {
-          const b = document.createElement("button");
-          b.className = "claim"; b.type = "button"; b.textContent = "I'll bring it";
-          b.addEventListener("click", () => claim(row));
-          li.appendChild(b);
-        } else if (me && same(row.name, me)) {
-          li.classList.add("mine");
-          const b = document.createElement("button");
-          b.className = "undo"; b.type = "button"; b.textContent = "Take my name off";
-          b.addEventListener("click", () => unclaim(row));
-          li.appendChild(b);
-        }
-        ul.appendChild(li);
+        seen.add(row.id);
+        let el = els.get(row.id);
+        if (!el) { ul.appendChild(makeRow(row)); el = els.get(row.id); }
+        const busy = document.activeElement === el.input || timers.has(row.id) || saving.has(row.id);
+        if (!busy && el.input.value !== row.name) el.input.value = row.name;
+        el.li.classList.toggle("filled", !!el.input.value.trim());
       }
     }
+    for (const [id, el] of els) if (!seen.has(id)) { el.li.remove(); els.delete(id); }
     const done = rows.filter(r => r.name).length;
     $("barFill").style.width = rows.length ? (100 * done / rows.length) + "%" : "0";
     $("progressText").textContent = rows.length
@@ -248,56 +247,45 @@
       : "Loading the list…";
   }
 
-  function needName() {
-    if (myName()) return false;
-    nameInput.focus();
-    toast("Pop your name in first");
-    return true;
-  }
-
-  async function patch(filter, body) {
-    const r = await fetch(API + "?" + filter, {
-      method: "PATCH", headers: { ...HEAD, Prefer: "return=representation" }, body: JSON.stringify(body)
-    });
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  }
-
-  async function claim(row) {
-    if (needName()) return;
-    busy = true;
+  async function save(id) {
+    clearTimeout(timers.get(id)); timers.delete(id);
+    const el = els.get(id), row = rows.find(r => r.id === id);
+    if (!el || !row) return;
+    const value = el.input.value.trim();
+    if (value === row.name) { el.li.classList.toggle("filled", !!value); return; }
+    saving.add(id); el.li.classList.add("saving");
     try {
-      const out = await patch(`id=eq.${row.id}&name=eq.`, { name: myName() });
-      toast(out.length ? `Thanks! ${row.dish} is yours` : "Someone just grabbed that one");
-    } catch (e) { toast("That didn't save. Try again in a moment."); }
-    busy = false; load();
-  }
-
-  async function unclaim(row) {
-    busy = true;
-    try {
-      await patch(`id=eq.${row.id}&name=eq.${encodeURIComponent(row.name)}`, { name: "" });
-      toast(`Took your name off ${row.dish}`);
-    } catch (e) { toast("That didn't save. Try again in a moment."); }
-    busy = false; load();
+      const r = await fetch(API + "?id=eq." + id, {
+        method: "PATCH", headers: { ...HEAD, Prefer: "return=minimal" }, body: JSON.stringify({ name: value })
+      });
+      if (!r.ok) throw new Error(r.status);
+      row.name = value;
+      remember(value);
+      if (value) toast(`Thanks ${value}! ${row.dish} is on you`);
+    } catch (e) {
+      toast("That didn't save. Check your connection and try again.");
+    }
+    saving.delete(id); el.li.classList.remove("saving");
+    render();
   }
 
   $("addForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const dish = $("addDish").value.trim();
+    const dish = $("addDish").value.trim(), name = $("addName").value.trim();
     if (!dish) { $("addDish").focus(); return; }
-    if (needName()) return;
-    $("addBtn").disabled = true; busy = true;
+    if (!name) { $("addName").focus(); toast("Pop your name in too"); return; }
+    $("addBtn").disabled = true;
     try {
       const r = await fetch(API, {
         method: "POST", headers: { ...HEAD, Prefer: "return=minimal" },
-        body: JSON.stringify({ section: "extras", dish, name: myName(), added_by_guest: true })
+        body: JSON.stringify({ section: "extras", dish, name, added_by_guest: true })
       });
       if (!r.ok) throw new Error(r.status);
       $("addDish").value = "";
+      remember(name);
       toast(`Added ${dish}`);
-    } catch (e) { toast("That didn't save. Try again in a moment."); }
-    $("addBtn").disabled = false; busy = false; load();
+    } catch (e) { toast("That didn't save. Check your connection and try again."); }
+    $("addBtn").disabled = false; load();
   });
 
   load();
