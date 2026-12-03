@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <script>document.documentElement.classList.add("js");</script>
 <style>
-  /* Scroll story: the invite unfolds as you scroll. The fairy lights along the top switch on
-     one by one, the day runs down a timeline, and the sky turns to night by 3am.
+  /* Fly-through: scrolling moves you through the house, scene by scene (front door, hallway,
+     lunch table, backyard at 3am), with the invite words over each. Scene pictures are AI-made (Canva).
      This page is hand-written (the image, video and artifact copies come from the other invite file). */
   :root {
     --pine: #10342a; --pine-raised: #18443a; --pine-deep: #0b271f; --line: #2c5a4c;
@@ -86,38 +86,64 @@
   a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   @media (max-width: 360px) { .tabs a { font-size: 12.5px; } }
 
+  main { position: relative; z-index: 1; }
   .wrap {
-    position: relative; z-index: 1; max-width: 560px; margin: 0 auto;
+    max-width: 560px; margin: 0 auto;
     padding-left: max(20px, env(safe-area-inset-left, 0px));
     padding-right: max(20px, env(safe-area-inset-right, 0px));
   }
 
-  /* ---------- Scene 1: the invitation ---------- */
-  .hero {
-    min-height: calc(100vh - var(--head)); min-height: calc(100svh - var(--head));
-    display: grid; align-content: center; justify-items: center; text-align: center; gap: 12px; padding-bottom: 72px;
-    position: relative;
+  /* ---------- The fly-through: scroll moves you through the house ---------- */
+  .fly { position: relative; height: 860vh; margin-top: calc(-1 * var(--head)); }
+  .stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--night-sky);
   }
-  .hero-in {
-    display: grid; gap: 12px; justify-items: center; will-change: transform, opacity;
-    transform: translateY(calc(var(--hp) * 70px)) scale(calc(1 - var(--hp) * .12));
-    opacity: calc(1 - var(--hp) * 1.3);
+  .shot {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+    will-change: transform, opacity; backface-visibility: hidden;
   }
+  .scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(rgba(6, 19, 31, 0) 38%, rgba(6, 19, 31, .55) 62%, rgba(6, 19, 31, .9) 100%);
+  }
+  .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; pointer-events: none;
+    padding: 0 max(22px, env(safe-area-inset-right, 0px)) calc(54px + env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px));
+  }
+  .cap-in { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+  .cap.live { pointer-events: auto; }
+  .cap.centre { text-align: center; }
+  .cap.centre .cap-in { justify-items: center; }
+  .cap .big { font-family: var(--display); font-size: clamp(46px, 14vw, 78px); line-height: 1; color: var(--cream); }
+  .cap h3 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
+  .cap p { color: #e6efe9; }
+  .cap .time { font-family: var(--display); color: var(--pav); font-size: clamp(54px, 16vw, 76px); line-height: 1; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; text-shadow: none; }
+  .pills > * {
+    background: rgba(16, 52, 42, .88); color: var(--cream); text-decoration: none; font-weight: 600; font-size: 16px;
+    border-radius: 99px; padding: 8px 14px; box-shadow: inset 0 0 0 1px rgba(247, 236, 220, .18);
+  }
+  .pills a { box-shadow: inset 0 0 0 1.5px var(--gold); }
   .eyebrow { font-weight: 600; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
   h1 {
     font-family: var(--display); font-weight: 400; margin: 0; line-height: .95; color: var(--cream);
-    font-size: clamp(58px, 17vw, 92px); text-wrap: balance;
+    font-size: clamp(50px, 15.5vw, 92px); text-wrap: balance;
   }
   h1 span { color: var(--cherry); display: block; }
-  .when { font-weight: 800; font-size: 21px; margin-top: 6px; }
-  .where { color: var(--muted); }
+  .when { font-weight: 800; font-size: 21px; }
+  .where { color: #e6efe9; }
   .cue {
-    position: absolute; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; gap: 2px;
-    font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
-    opacity: calc(1 - var(--hp) * 4);
+    position: absolute; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0;
+    display: grid; justify-items: center; gap: 0; pointer-events: none;
+    font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--cream);
   }
-  .cue svg { width: 22px; height: 22px; animation: nudge 1.6s ease-in-out infinite; }
-  @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+  .cue svg { width: 20px; height: 20px; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  /* After the fly-through: still night outside */
+  .after { background: linear-gradient(var(--night-sky), #0b1f2c); }
+  .after .scene:first-child { padding-top: 56px; }
+  .us { font-family: var(--display); font-size: 34px; line-height: 1.05; color: var(--pav); margin: 0; font-weight: 400; }
 
   /* ---------- Scenes ---------- */
   .scene { display: grid; gap: 18px; padding-block: 44px; }
@@ -127,7 +153,7 @@
   }
   h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-  .bring { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bring-unused { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .bring > * {
     display: block; background: var(--pine-raised); border-radius: 12px; padding: 13px 14px;
     font-weight: 600; line-height: 1.3; min-width: 0; color: inherit; text-decoration: none;
@@ -143,22 +169,6 @@
   .snap img { display: block; width: 100%; height: auto; border-radius: 2px; }
   .snap-left { justify-self: start; transform: rotate(-2.5deg); }
   .snap-right { justify-self: end; transform: rotate(2deg); }
-
-  /* ---------- The day: a timeline that fills as you scroll ---------- */
-  .timeline { position: relative; padding-left: 34px; display: grid; gap: 64px; }
-  .rail { position: absolute; left: 6px; top: 8px; bottom: 0; width: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  .rail i { display: block; width: 100%; height: calc(var(--fill) * 100%); background: var(--gold); }
-  .moment { position: relative; display: grid; gap: 12px; }
-  .moment::before {
-    content: ""; position: absolute; left: -34px; top: 16px; width: 15px; height: 15px; border-radius: 50%;
-    background: var(--pine); border: 3px solid var(--line); transition: background .4s, border-color .4s, box-shadow .4s;
-  }
-  .moment.in::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 6px rgba(239, 189, 85, .18); }
-  .time { font-family: var(--display); color: var(--pav); font-size: clamp(50px, 15vw, 68px); line-height: 1; }
-  .moment h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
-  .moment p { color: var(--muted); }
-  .aside { font-size: 15px; font-style: italic; }
-  .us { font-family: var(--display); font-size: 26px; color: var(--pav) !important; margin-top: 6px; }
 
   .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .clips figure { margin: 0; position: relative; min-width: 0; cursor: pointer; }
@@ -219,9 +229,8 @@
     .js .snap-right[data-reveal].in { transform: rotate(2deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero-in { transform: none; opacity: 1; }
     .cue svg { animation: none; }
-    .bulb, .toast, .moment::before { transition: none; }
+    .bulb, .toast { transition: none; }
   }
 </style>
 </head>
@@ -257,88 +266,109 @@
 </header>
 <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
 
-<main class="wrap">
+<main>
   <div class="panel" id="panel-invite" role="tabpanel" aria-labelledby="tab-invite">
 
-    <section class="hero" id="hero">
-      <div class="hero-in">
-        <div class="eyebrow">You're invited</div>
-        <h1>Christmas <span>Lunch</span></h1>
-        <div class="when">Friday 25 December, from 1pm</div>
-        <div class="where">76 New Canterbury Road, Petersham</div>
-      </div>
-      <div class="cue" aria-hidden="true">Scroll
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    <section class="fly" id="fly">
+      <div class="stage">
+        <img class="shot" src="media/scene4.jpg" alt="The backyard at night: a fire pit, butterfly chairs and fairy lights" style="transform-origin: 50% 62%">
+        <img class="shot" src="media/scene3.jpg" alt="The Christmas lunch table, with doors open to the garden" style="transform-origin: 50% 26%">
+        <img class="shot" src="media/scene2.jpg" alt="The hallway, with the Christmas tree and a glowing doorway" style="transform-origin: 48.5% 51%">
+        <img class="shot" src="media/scene1.jpg" alt="The front door, with a wreath and fairy lights" style="transform-origin: 50% 64%">
+        <div class="scrim"></div>
+
+        <div class="cap centre" data-from="-1" data-to="0.50">
+          <div class="cap-in">
+            <div class="eyebrow">You're invited</div>
+            <h1>Christmas <span>Lunch</span></h1>
+            <div class="when">Friday 25 December, from 1pm</div>
+            <div class="where">76 New Canterbury Road, Petersham</div>
+          </div>
+        </div>
+        <div class="cap centre" data-from="0.56" data-to="0.97">
+          <div class="cap-in"><div class="big">Come on in</div></div>
+        </div>
+        <div class="cap" data-from="1.10" data-to="1.92">
+          <div class="cap-in">
+            <div class="eyebrow">Bring</div>
+            <div class="pills">
+              <span>Your own drinks</span>
+              <a href="#food" data-tab="food">A plate to share</a>
+              <a href="#santa" data-tab="santa">A Bad Santa gift</a>
+              <span>Fun</span>
+              <span>Your best karaoke voice</span>
+            </div>
+          </div>
+        </div>
+        <div class="cap" data-from="2.08" data-to="2.47">
+          <div class="cap-in">
+            <div class="time">1pm</div>
+            <h3>Cocktails on arrival</h3>
+            <p>Charcuterie, prawns and nibbles.</p>
+          </div>
+        </div>
+        <div class="cap" data-from="2.53" data-to="2.95">
+          <div class="cap-in">
+            <div class="time">4ish</div>
+            <h3>Late lunch</h3>
+            <p>Christmas ham, goat's cheese tart, spit roast, potato bake, salads, a killer pavlova and desserts.</p>
+            <p style="font-style: italic; font-size: 15px">As usual, we'll probably eat 'lunch' around 4 or 5ish.</p>
+          </div>
+        </div>
+        <div class="cap" data-from="3.10" data-to="99">
+          <div class="cap-in">
+            <div class="time">3am</div>
+            <h3>Firepit and karaoke</h3>
+          </div>
+        </div>
+
+        <div class="cue" aria-hidden="true">Scroll
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
       </div>
     </section>
 
-    <section class="scene">
-      <figure class="snap snap-right" data-reveal="right"><img src="media/photo3.jpg" alt="Two of the dogs dressed up in front of the tree" loading="lazy"></figure>
-      <h2 data-reveal>Bring</h2>
-      <div class="bring">
-        <div data-reveal="pop" style="--i:0">Your own drinks</div>
-        <a href="#food" data-tab="food" data-reveal="pop" style="--i:1">A plate to share<small>Claim one in the Food sign-up tab</small></a>
-        <a href="#santa" data-tab="santa" data-reveal="pop" style="--i:2">A Bad Santa gift<small>Rules in the Bad Santa tab</small></a>
-        <div data-reveal="pop" style="--i:3">Fun</div>
-        <div data-reveal="pop" style="--i:4">Your best karaoke voice</div>
-      </div>
-    </section>
-
-    <section class="scene" id="day">
-      <h2 data-reveal>On the day</h2>
-      <div class="timeline" id="timeline">
-        <div class="rail" aria-hidden="true"><i></i></div>
-
-        <article class="moment">
-          <div class="time" data-reveal>1pm</div>
-          <h3 data-reveal style="--i:1">Cocktails on arrival</h3>
-          <p data-reveal style="--i:2">Charcuterie, prawns and nibbles.</p>
-          <figure class="snap snap-left" data-reveal="left"><img src="media/photo5.jpg" alt="Paper crowns and big smiles" loading="lazy"></figure>
-        </article>
-
-        <article class="moment">
-          <div class="time" data-reveal>4ish</div>
-          <h3 data-reveal style="--i:1">Late lunch</h3>
-          <p data-reveal style="--i:2">Christmas ham, goat's cheese tart, spit roast, potato bake, salads, a killer pavlova and desserts.</p>
-          <p class="aside" data-reveal style="--i:3">As usual, we'll probably eat 'lunch' around 4 or 5ish.</p>
-          <figure class="snap snap-right" data-reveal="right"><img src="media/photo4.jpg" alt="The Christmas table: prawns, ham, spit roast, salads and goat's cheese tart" loading="lazy"></figure>
-        </article>
-
-        <article class="moment" id="m-3am">
-          <div class="time" data-reveal>3am</div>
-          <h3 data-reveal style="--i:1">Firepit and karaoke</h3>
-          <p class="us" data-reveal style="--i:2">Us at 3am</p>
+    <div class="after">
+      <div class="wrap">
+        <section class="scene">
+          <h3 class="us" data-reveal>Us at 3am</h3>
           <div class="clips" data-reveal>
             <figure class="wide"><video src="media/fireside.mp4" poster="media/fireside.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
             <figure class="tall"><video src="media/mic.mp4" poster="media/mic.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
             <figure><video src="media/solo.mp4" poster="media/solo.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
             <figure><video src="media/dog-dance.mp4" poster="media/dog-dance.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
           </div>
-        </article>
-      </div>
-    </section>
+        </section>
 
-    <section class="scene">
-      <h2 data-reveal>Who's bringing what</h2>
-      <p data-reveal>Pop your name next to what you're bringing, so we don't end up with six potato bakes.</p>
-      <div class="cta">
-        <a class="btn" href="#food" data-tab="food" data-reveal="pop">Food sign-up</a>
-        <a class="btn ghost" href="#santa" data-tab="santa" data-reveal="pop" style="--i:1">Bad Santa rules</a>
-      </div>
-    </section>
+        <section class="scene">
+          <figure class="snap snap-right" data-reveal="right"><img src="media/photo4.jpg" alt="The Christmas table: prawns, ham, spit roast, salads and goat's cheese tart" loading="lazy"></figure>
+          <figure class="snap snap-left" data-reveal="left"><img src="media/photo5.jpg" alt="Paper crowns and big smiles" loading="lazy"></figure>
+          <figure class="snap snap-right" data-reveal="right"><img src="media/photo3.jpg" alt="Two of the dogs dressed up in front of the tree" loading="lazy"></figure>
+        </section>
 
-    <footer>
-      <figure class="snap snap-left" data-reveal="left" style="margin-bottom: 26px"><img src="media/photo2.jpg" alt="Handing out presents by the tree" loading="lazy"></figure>
-      <div class="sign" data-reveal>See you there</div>
-      <p data-reveal style="--i:1">Merry Christmas x</p>
-    </footer>
+        <section class="scene">
+          <h2 data-reveal>Who's bringing what</h2>
+          <p data-reveal>Pop your name next to what you're bringing, so we don't end up with six potato bakes.</p>
+          <div class="cta">
+            <a class="btn" href="#food" data-tab="food" data-reveal="pop">Food sign-up</a>
+            <a class="btn ghost" href="#santa" data-tab="santa" data-reveal="pop" style="--i:1">Bad Santa rules</a>
+          </div>
+        </section>
+
+        <footer>
+          <figure class="snap snap-left" data-reveal="left" style="margin-bottom: 26px"><img src="media/photo2.jpg" alt="Handing out presents by the tree" loading="lazy"></figure>
+          <div class="sign" data-reveal>See you there</div>
+          <p data-reveal style="--i:1">Merry Christmas x</p>
+        </footer>
+      </div>
+    </div>
   </div>
 
-  <div class="panel panel-pad" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
+  <div class="panel panel-pad wrap" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
     <iframe id="foodFrame" title="Food sign-up" src="../?embed=1&v=202612040530" scrolling="no"></iframe>
   </div>
 
-  <div class="panel panel-pad" id="panel-santa" role="tabpanel" aria-labelledby="tab-santa" hidden>
+  <div class="panel panel-pad wrap" id="panel-santa" role="tabpanel" aria-labelledby="tab-santa" hidden>
     <div class="santa">
       <h3>Bad Santa</h3>
       <p class="lede">Bring something from your house you no longer want, or an unwanted gift.</p>
@@ -406,9 +436,13 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   });
 
-  // ---- Scroll story ---------------------------------------------------------------
+  // ---- Fly-through -----------------------------------------------------------------
   const bulbs = [...document.querySelectorAll(".bulb")];
-  const hero = $("hero"), timeline = $("timeline"), late = $("m-3am");
+  const fly = $("fly");
+  const shots = [...document.querySelectorAll(".shot")].reverse(); // scene 1 first
+  const caps = [...document.querySelectorAll(".cap")].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
+  const cue = document.querySelector(".cue");
+  const N = shots.length, ZOOM = 4.2, FADE = 0.06;
   let ticking = false;
   function paint() {
     ticking = false;
@@ -419,17 +453,32 @@
       return;
     }
     // Fairy lights switch on one by one down the page.
-    const p = clamp(scrollY / Math.max(1, root.scrollHeight - vh));
-    const lit = Math.round(1 + p * (bulbs.length - 1));
+    const whole = clamp(scrollY / Math.max(1, root.scrollHeight - vh));
+    const lit = Math.round(1 + whole * (bulbs.length - 1));
     bulbs.forEach((b, i) => b.classList.toggle("on", i < lit));
-    // The title drifts back as you leave it.
-    if (!calm) root.style.setProperty("--hp", clamp(scrollY / Math.max(1, hero.offsetHeight)).toFixed(3));
-    // The timeline fills.
-    const t = timeline.getBoundingClientRect();
-    root.style.setProperty("--fill", clamp((vh * 0.62 - t.top) / Math.max(1, t.height)).toFixed(3));
-    // Night falls as 3am comes up the screen.
-    const m = late.getBoundingClientRect();
-    root.style.setProperty("--night", clamp((vh * 0.95 - m.top) / (vh * 0.55)).toFixed(3));
+
+    // Where we are in the house: 0 = front door, 1 = hallway, 2 = table, 3 = backyard.
+    const p = clamp(scrollY / Math.max(1, fly.offsetHeight - vh)) * N;
+    shots.forEach((img, i) => {
+      const local = p - i, last = i === N - 1;
+      if (local < -1 || (!last && local >= 1)) { img.style.visibility = "hidden"; return; }
+      img.style.visibility = "visible";
+      const t = clamp(local);
+      const scale = calm ? 1 : (last ? 1 + t * 0.22 : Math.pow(ZOOM, Math.pow(t, 1.5)));
+      img.style.transform = "scale(" + scale.toFixed(4) + ")";
+      img.style.opacity = last ? 1 : (t < 0.7 ? 1 : (1 - (t - 0.7) / 0.3).toFixed(3));
+    });
+    caps.forEach(c => {
+      let o = 0;
+      if (p >= c.from && p <= c.to) {
+        o = Math.min(c.from < 0 ? 1 : (p - c.from) / FADE, c.to > N ? 1 : (c.to - p) / FADE, 1);
+      }
+      c.el.style.opacity = o.toFixed(3);
+      c.el.style.transform = calm ? "none" : "translateY(" + ((1 - o) * 18).toFixed(1) + "px)";
+      c.el.classList.toggle("live", o > 0.6);
+    });
+    cue.style.opacity = clamp(1 - p * 5).toFixed(2);
+    root.style.setProperty("--night", clamp((p - 2.75) / 0.3).toFixed(3));
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }
   addEventListener("scroll", onScroll, { passive: true });
@@ -437,8 +486,8 @@
 
   const arrive = new IntersectionObserver(entries => entries.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add("in"); arrive.unobserve(en.target); }
-  }), { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
-  document.querySelectorAll("[data-reveal], .moment").forEach(el => arrive.observe(el));
+  }), { threshold: 0.08 });
+  document.querySelectorAll("[data-reveal]").forEach(el => arrive.observe(el));
 
   show(fromHash());
 
