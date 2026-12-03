@@ -138,13 +138,18 @@
 
   .tabs {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px;
     background: var(--pine-raised); border-radius: 99px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
   }
   .tabs a {
-    text-align: center; text-decoration: none; font-weight: 700; font-size: 16px; color: var(--muted);
-    padding: 10px 12px; border-radius: 99px;
+    text-align: center; text-decoration: none; font-weight: 700; font-size: 15px; color: var(--muted);
+    padding: 10px 6px; border-radius: 99px; white-space: nowrap;
   }
+  @media (max-width: 360px) { .tabs a { font-size: 13px; } }
+  .tile-link { display: block; color: inherit; text-decoration: none; font-weight: 600; line-height: 1.3;
+    background: var(--pine-raised); border-radius: 12px; padding: 12px 14px; }
+  .tile-link small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .tile-link:hover small { color: var(--cream); }
   .tabs a[aria-selected="true"] { background: var(--cream); color: var(--pine); }
   .tabs a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
@@ -211,6 +216,7 @@
   <nav class="tabs" role="tablist" aria-label="Christmas lunch">
     <a href="#invite" role="tab" data-tab="invite" id="tab-invite" aria-controls="panel-invite">Invite</a>
     <a href="#food" role="tab" data-tab="food" id="tab-food" aria-controls="panel-food">Food sign-up</a>
+    <a href="#santa" role="tab" data-tab="santa" id="tab-santa" aria-controls="panel-santa">Bad Santa</a>
   </nav>
   <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
   <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
@@ -229,7 +235,7 @@
     <div class="bring">
       <div>Your own drinks</div>
       <div>A plate to share<small>Claim one at the link below</small></div>
-      <div>A Bad Santa gift<small>Rules below</small></div>
+      <a class="tile-link" href="#santa" data-tab="santa">A Bad Santa gift<small>Rules in the Bad Santa tab</small></a>
       <div>Fun</div>
       <div>Your best karaoke voice</div>
     </div>
@@ -261,17 +267,6 @@
     </div>
     <p class="aside">As usual, we'll probably eat 'lunch' around 4 or 5ish.</p>
   </section>
-
-  <div class="santa">
-    <h3>Bad Santa</h3>
-    <p class="lede">Bring something from your house you no longer want, or an unwanted gift.</p>
-    <ol>
-      <li><span>Everyone picks a number out of a hat.</span></li>
-      <li><span>Number 1 opens a gift first.</span></li>
-      <li><span>Number 2 can open a new gift or steal number 1's. And so on down the line.</span></li>
-      <li><span>A gift can only be stolen once per round.</span></li>
-    </ol>
-  </div>
 
   <section class="past">
     <h2>Christmas past</h2>
@@ -306,6 +301,19 @@
   <div class="panel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
     <iframe id="foodFrame" title="Food sign-up" src="../?embed=1" scrolling="no"></iframe>
   </div>
+
+  <div class="panel" id="panel-santa" role="tabpanel" aria-labelledby="tab-santa" hidden>
+  <div class="santa">
+    <h3>Bad Santa</h3>
+    <p class="lede">Bring something from your house you no longer want, or an unwanted gift.</p>
+    <ol>
+      <li><span>Everyone picks a number out of a hat.</span></li>
+      <li><span>Number 1 opens a gift first.</span></li>
+      <li><span>Number 2 can open a new gift or steal number 1's. And so on down the line.</span></li>
+      <li><span>A gift can only be stolen once per round.</span></li>
+    </ol>
+  </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -315,13 +323,14 @@
 
   // ---- Tabs: #invite (default) and #food -------------------------------------------
   const frame = $("foodFrame");
+  const TABS = ["invite", "food", "santa"];
+  const fromHash = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "invite";
   function show(tab) {
-    const food = tab === "food";
-    $("panel-invite").hidden = food;
-    $("panel-food").hidden = !food;
-    $("tab-invite").setAttribute("aria-selected", String(!food));
-    $("tab-food").setAttribute("aria-selected", String(food));
-    if (food) sizeFrame();
+    TABS.forEach(t => {
+      $("panel-" + t).hidden = t !== tab;
+      $("tab-" + t).setAttribute("aria-selected", String(t === tab));
+    });
+    if (tab === "food") sizeFrame();
   }
   document.querySelectorAll("[data-tab]").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
@@ -330,8 +339,8 @@
     show(tab);
     $("tab-" + tab).scrollIntoView({ block: "start", behavior: "smooth" });
   }));
-  window.addEventListener("hashchange", () => show(location.hash === "#food" ? "food" : "invite"));
-  show(location.hash === "#food" ? "food" : "invite");
+  window.addEventListener("hashchange", () => show(fromHash()));
+  show(fromHash());
 
   // The sign-up page lives in the frame; keep the frame as tall as its content.
   function sizeFrame() {
