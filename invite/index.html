@@ -163,13 +163,22 @@
 
   .past { display: grid; gap: 14px; }
   .past h3 { margin: 8px 0 0; font-family: var(--display); font-weight: 400; font-size: 26px; color: var(--pav); }
-  .photos, .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .photos img, .clips video {
+  /* Snapshots: cream-bordered prints, tipped a little, alternating sides */
+  .snap {
+    margin: 0; width: 74%; padding: 8px 8px 22px; background: var(--cream); border-radius: 4px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  }
+  .snap img { display: block; width: 100%; height: auto; border-radius: 2px; }
+  .snap-left { justify-self: start; transform: rotate(-2.5deg); margin-left: 4px; }
+  .snap-right { justify-self: end; transform: rotate(2deg); margin-right: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .snap { transition: transform .25s ease; }
+    .snap:hover { transform: rotate(0deg) scale(1.02); }
+  }
+  .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .clips video {
     display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; background: var(--pine-raised);
   }
-  .photos img { aspect-ratio: 4 / 3; }
-  .photos .tall { grid-row: span 2; aspect-ratio: auto; }
-  .photos .wide { grid-column: 1 / -1; }
   .clips figure { margin: 0; position: relative; min-width: 0; cursor: pointer; }
   .clips video { aspect-ratio: 16 / 9; }
   .clips .wide { grid-column: 1 / -1; }
@@ -230,16 +239,20 @@
     <div class="where">76 New Canterbury Road, Petersham</div>
   </header>
 
+  <figure class="snap snap-right"><img src="media/photo3.jpg" alt="Two of the dogs dressed up in front of the tree" loading="lazy"></figure>
+
   <section>
     <h2>Bring</h2>
     <div class="bring">
       <div>Your own drinks</div>
-      <div>A plate to share<small>Claim one at the link below</small></div>
+      <a class="tile-link" href="#food" data-tab="food">A plate to share<small>Claim one in the Food sign-up tab</small></a>
       <a class="tile-link" href="#santa" data-tab="santa">A Bad Santa gift<small>Rules in the Bad Santa tab</small></a>
       <div>Fun</div>
       <div>Your best karaoke voice</div>
     </div>
   </section>
+
+  <figure class="snap snap-left"><img src="media/photo5.jpg" alt="Paper crowns and big smiles" loading="lazy"></figure>
 
   <section>
     <h2>On the day</h2>
@@ -261,21 +274,16 @@
       <div class="slot">
         <div class="time">3am</div>
         <div>
-          <b>Karaoke</b>
+          <b>Firepit and karaoke</b>
         </div>
       </div>
     </div>
     <p class="aside">As usual, we'll probably eat 'lunch' around 4 or 5ish.</p>
   </section>
 
+  <figure class="snap snap-right"><img src="media/photo4.jpg" alt="The Christmas table: prawns, ham, spit roast, salads and goat's cheese tart" loading="lazy"></figure>
+
   <section class="past">
-    <h2>Christmas past</h2>
-    <div class="photos">
-      <img class="tall" src="media/photo4.jpg" alt="The Christmas table: prawns, ham, spit roast, salads and goat's cheese tart" loading="lazy">
-      <img src="media/photo3.jpg" alt="Two of the dogs dressed up in front of the tree" loading="lazy">
-      <img src="media/photo5.jpg" alt="Paper crowns and big smiles" loading="lazy">
-      <img class="wide" src="media/photo2.jpg" alt="Handing out presents by the tree" loading="lazy">
-    </div>
     <h3>Us at 3am</h3>
     <div class="clips">
       <figure class="wide"><video src="media/fireside.mp4" poster="media/fireside.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
@@ -291,6 +299,8 @@
     <a class="signup" href="#food" data-tab="food">Food sign-up</a>
   </section>
 
+  <figure class="snap snap-left"><img src="media/photo2.jpg" alt="Handing out presents by the tree" loading="lazy"></figure>
+
   <footer>
     <div class="sign">See you there</div>
     <p>Merry Christmas x</p>
@@ -298,7 +308,7 @@
   </div>
 
   <div class="panel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
-    <iframe id="foodFrame" title="Food sign-up" src="../?embed=1&v=202612040507" scrolling="no"></iframe>
+    <iframe id="foodFrame" title="Food sign-up" src="../?embed=1&v=202612040513" scrolling="no"></iframe>
   </div>
 
   <div class="panel" id="panel-santa" role="tabpanel" aria-labelledby="tab-santa" hidden>
