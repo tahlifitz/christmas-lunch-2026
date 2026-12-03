@@ -88,6 +88,12 @@
   button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   button[disabled] { opacity: .5; cursor: default; }
 
+  .music {
+    justify-self: center; margin-top: 6px; background: transparent; color: var(--pav);
+    box-shadow: inset 0 0 0 1.5px var(--pav);
+  }
+  .music:hover, .music[aria-pressed="true"] { background: var(--pav); color: var(--cherry-ink); }
+
   .add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; padding-top: 6px; }
   @media (max-width: 480px) { .add { grid-template-columns: 1fr 1fr; } .add button { grid-column: 1 / -1; } }
   .add button { background: var(--gold); color: #2b1d02; }
@@ -127,6 +133,8 @@
     <h1>Christmas <span>Lunch</span></h1>
     <div class="sub">Who's bringing what</div>
     <div class="meta">Friday 25 December, from 1pm</div>
+    <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
+    <audio id="song" src="jingle-bells.mp3" preload="none"></audio>
   </header>
 
   <div class="progress" aria-live="polite">
@@ -287,6 +295,19 @@
     } catch (e) { toast("That didn't save. Check your connection and try again."); }
     $("addBtn").disabled = false; load();
   });
+
+  const song = $("song"), musicBtn = $("musicBtn");
+  const setMusic = playing => {
+    musicBtn.textContent = playing ? "❚❚ Pause the music" : "♪ Play some Christmas";
+    musicBtn.setAttribute("aria-pressed", String(playing));
+  };
+  musicBtn.addEventListener("click", () => {
+    if (song.paused) song.play().catch(() => { setMusic(false); toast("The music wouldn't play on this device"); });
+    else song.pause();
+  });
+  song.addEventListener("play", () => setMusic(true));
+  song.addEventListener("pause", () => setMusic(false));
+  song.addEventListener("ended", () => setMusic(false));
 
   load();
   setInterval(() => { if (!document.hidden) load(); }, 8000);
