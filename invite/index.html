@@ -133,13 +133,59 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  [hidden] { display: none !important; }
+  .panel { display: grid; gap: 28px; }
+
+  .tabs {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px;
+    background: var(--pine-raised); border-radius: 99px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  }
+  .tabs a {
+    text-align: center; text-decoration: none; font-weight: 700; font-size: 16px; color: var(--muted);
+    padding: 10px 12px; border-radius: 99px;
+  }
+  .tabs a[aria-selected="true"] { background: var(--cream); color: var(--pine); }
+  .tabs a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
   .music {
-    justify-self: center; margin-bottom: 10px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+    justify-self: center; margin-top: -8px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
     border: 0; border-radius: 99px; padding: 9px 18px; background: transparent; color: var(--pav);
     box-shadow: inset 0 0 0 1.5px var(--pav);
   }
-  .music:hover, .music[aria-pressed="true"] { background: var(--pav); color: var(--cherry-ink, #2a0d10); }
+  .music:hover, .music[aria-pressed="true"] { background: var(--pav); color: #2a0d10; }
   .music:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .past { display: grid; gap: 14px; }
+  .past h3 { margin: 8px 0 0; font-family: var(--display); font-weight: 400; font-size: 26px; color: var(--pav); }
+  .photos, .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .photos img, .clips video {
+    display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; background: var(--pine-raised);
+  }
+  .photos img { aspect-ratio: 4 / 3; }
+  .photos .tall { grid-row: span 2; aspect-ratio: auto; }
+  .photos .wide { grid-column: 1 / -1; }
+  .clips figure { margin: 0; position: relative; min-width: 0; cursor: pointer; }
+  .clips video { aspect-ratio: 16 / 9; }
+  .clips .wide { grid-column: 1 / -1; }
+  .clips .tall { grid-row: span 2; }
+  .clips .tall video { aspect-ratio: auto; }
+  .clips figcaption {
+    position: absolute; left: 8px; bottom: 8px; font-size: 13px; font-weight: 700;
+    background: rgba(11, 39, 31, .8); color: var(--cream); padding: 4px 10px; border-radius: 99px; pointer-events: none;
+  }
+  .clips figure.sound figcaption { background: var(--pav); color: #2a0d10; }
+
+  #foodFrame { width: 100%; height: 1600px; border: 0; display: block; background: var(--pine); }
+
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 10;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 36px);
+    background: var(--cream); color: #0b271f; font-weight: 600; padding: 12px 18px; border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 </style>
 </head>
 <body>
@@ -162,9 +208,16 @@
     </g>
   </svg>
 
+  <nav class="tabs" role="tablist" aria-label="Christmas lunch">
+    <a href="#invite" role="tab" data-tab="invite" id="tab-invite" aria-controls="panel-invite">Invite</a>
+    <a href="#food" role="tab" data-tab="food" id="tab-food" aria-controls="panel-food">Food sign-up</a>
+  </nav>
+  <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
+  <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
+
+  <div class="panel" id="panel-invite" role="tabpanel" aria-labelledby="tab-invite">
+
   <header>
-    <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
-    <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
     <div class="eyebrow">You're invited</div>
     <h1>Christmas <span>Lunch</span></h1>
     <div class="when">Friday 25 December, from 1pm</div>
@@ -199,6 +252,12 @@
           <p>Christmas ham, goat's cheese tart, spit roast, potato bake, salads, a killer pavlova and desserts.</p>
         </div>
       </div>
+      <div class="slot">
+        <div class="time">3am</div>
+        <div>
+          <b>Karaoke</b>
+        </div>
+      </div>
     </div>
     <p class="aside">As usual, we'll probably eat 'lunch' around 4 or 5ish.</p>
   </section>
@@ -214,21 +273,88 @@
     </ol>
   </div>
 
+  <section class="past">
+    <h2>Christmas past</h2>
+    <div class="photos">
+      <img class="tall" src="media/photo4.jpg" alt="The Christmas table: prawns, ham, spit roast, salads and goat's cheese tart" loading="lazy">
+      <img src="media/photo3.jpg" alt="Two of the dogs dressed up in front of the tree" loading="lazy">
+      <img src="media/photo5.jpg" alt="Paper crowns and big smiles" loading="lazy">
+      <img class="wide" src="media/photo1.jpg" alt="Karaoke round the fire pit under the fairy lights" loading="lazy">
+      <img class="wide" src="media/photo2.jpg" alt="Handing out presents by the tree" loading="lazy">
+    </div>
+    <h3>Karaoke, 2019 edition</h3>
+    <div class="clips">
+      <figure class="wide"><video src="media/fireside.mp4" poster="media/fireside.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
+      <figure class="tall"><video src="media/mic.mp4" poster="media/mic.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
+      <figure><video src="media/solo.mp4" poster="media/solo.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
+      <figure><video src="media/dog-dance.mp4" poster="media/dog-dance.jpg" muted loop playsinline preload="none"></video><figcaption>Tap for sound</figcaption></figure>
+    </div>
+  </section>
+
   <section>
     <h2>Who's bringing what</h2>
     <p>Pop your name next to what you're bringing, so we don't end up with six potato bakes.</p>
-    <a class="signup" href="https://tahlifitz.github.io/christmas-lunch-2026/">Food sign-up</a>
+    <a class="signup" href="#food" data-tab="food">Food sign-up</a>
   </section>
 
   <footer>
     <div class="sign">See you there</div>
     <p>Merry Christmas x</p>
   </footer>
+  </div>
+
+  <div class="panel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
+    <iframe id="foodFrame" title="Food sign-up" src="../?embed=1" scrolling="no"></iframe>
+  </div>
 </div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
-  const song = document.getElementById("song"), btn = document.getElementById("musicBtn");
+  const $ = id => document.getElementById(id);
+
+  // ---- Tabs: #invite (default) and #food -------------------------------------------
+  const frame = $("foodFrame");
+  function show(tab) {
+    const food = tab === "food";
+    $("panel-invite").hidden = food;
+    $("panel-food").hidden = !food;
+    $("tab-invite").setAttribute("aria-selected", String(!food));
+    $("tab-food").setAttribute("aria-selected", String(food));
+    if (food) sizeFrame();
+  }
+  document.querySelectorAll("[data-tab]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const tab = a.dataset.tab;
+    history.replaceState(null, "", "#" + tab);
+    show(tab);
+    $("tab-" + tab).scrollIntoView({ block: "start", behavior: "smooth" });
+  }));
+  window.addEventListener("hashchange", () => show(location.hash === "#food" ? "food" : "invite"));
+  show(location.hash === "#food" ? "food" : "invite");
+
+  // The sign-up page lives in the frame; keep the frame as tall as its content.
+  function sizeFrame() {
+    try {
+      const doc = frame.contentDocument;
+      if (doc && doc.body) frame.style.height = doc.documentElement.scrollHeight + "px";
+    } catch (e) {}
+  }
+  frame.addEventListener("load", () => {
+    sizeFrame();
+    try { new ResizeObserver(sizeFrame).observe(frame.contentDocument.body); } catch (e) {}
+  });
+
+  // Toasts from the sign-up page show here, where the visitor can see them.
+  let toastTimer;
+  window.addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "xmas-toast") return;
+    const t = $("toast"); t.textContent = String(e.data.msg); t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  });
+
+  // ---- Music ----------------------------------------------------------------------
+  const song = $("song"), btn = $("musicBtn");
   const set = on => { btn.textContent = on ? "❚❚ Pause the music" : "♪ Play some Christmas"; btn.setAttribute("aria-pressed", String(on)); };
   let userStopped = false;
   btn.addEventListener("click", e => {
@@ -238,9 +364,8 @@
   });
   // Try to start straight away. Most browsers block sound until the visitor taps,
   // so if that fails, start on their first tap or key press anywhere on the page.
-  song.preload = "auto";
   const kick = e => {
-    if (btn.contains(e.target)) return; // the button handles its own tap
+    if (btn.contains(e.target) || e.target.closest(".clips")) return; // these handle their own taps
     window.removeEventListener("pointerdown", kick, true);
     window.removeEventListener("keydown", kick, true);
     if (song.paused && !userStopped) song.play().catch(() => {});
@@ -252,6 +377,24 @@
   song.addEventListener("play", () => set(true));
   song.addEventListener("pause", () => set(false));
   song.addEventListener("ended", () => set(false));
+
+  // ---- Clips: play muted while on screen, tap one for its sound ----------------------
+  const figs = [...document.querySelectorAll(".clips figure")];
+  const vids = figs.map(f => f.querySelector("video"));
+  const seen = new IntersectionObserver(entries => entries.forEach(en => {
+    const v = en.target;
+    if (en.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+  }), { threshold: 0.4 });
+  vids.forEach(v => seen.observe(v));
+  figs.forEach((f, i) => f.addEventListener("click", () => {
+    const v = vids[i], turnOn = v.muted;
+    figs.forEach((g, j) => { vids[j].muted = true; g.classList.remove("sound"); g.querySelector("figcaption").textContent = "Tap for sound"; });
+    if (turnOn) {
+      v.muted = false; v.currentTime = 0; v.play().catch(() => {});
+      f.classList.add("sound"); f.querySelector("figcaption").textContent = "Tap to mute";
+      if (!song.paused) { song.pause(); }
+    }
+  }));
 })();
 </script>
 </body>

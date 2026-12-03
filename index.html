@@ -115,7 +115,17 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   @media (prefers-reduced-motion: reduce) { .bar i, .toast { transition: none; } }
   @media (max-width: 360px) { li { flex-wrap: wrap; } }
+
+  /* Shown inside the invite's Food sign-up tab: the invite already has the lights and title. */
+  .embed, .embed body { overflow: hidden; }
+  .embed body { padding: 0; }
+  .embed .wrap { padding: 0 0 8px; max-width: none; }
+  .embed .lights, .embed header, .embed .note { display: none; }
 </style>
+<script>
+  const EMBED = new URLSearchParams(location.search).has("embed");
+  if (EMBED) document.documentElement.classList.add("embed");
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -189,6 +199,10 @@
 
   let toastTimer;
   function toast(msg) {
+    // Inside the invite's Food sign-up tab, the invite page shows the message.
+    if (EMBED && window.parent !== window) {
+      try { window.parent.postMessage({ type: "xmas-toast", msg }, location.origin); return; } catch (e) {}
+    }
     const t = $("toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
