@@ -134,7 +134,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   .music {
-    justify-self: center; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+    justify-self: center; margin-bottom: 10px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
     border: 0; border-radius: 99px; padding: 9px 18px; background: transparent; color: var(--pav);
     box-shadow: inset 0 0 0 1.5px var(--pav);
   }
@@ -163,6 +163,8 @@
   </svg>
 
   <header>
+    <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
+    <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
     <div class="eyebrow">You're invited</div>
     <h1>Christmas <span>Lunch</span></h1>
     <div class="when">Friday 25 December, from 1pm</div>
@@ -216,8 +218,6 @@
     <h2>Who's bringing what</h2>
     <p>Pop your name next to what you're bringing, so we don't end up with six potato bakes.</p>
     <a class="signup" href="https://tahlifitz.github.io/christmas-lunch-2026/">Food sign-up</a>
-    <button type="button" class="music" id="musicBtn" aria-pressed="false">♪ Play some Christmas</button>
-    <audio id="song" src="../jingle-bells.mp3" preload="auto"></audio>
   </section>
 
   <footer>
