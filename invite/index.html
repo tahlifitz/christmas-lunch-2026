@@ -120,6 +120,22 @@
   .cap h2.plain { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
   .cap p { color: #fff0ec; }
   .cap .time { font-family: var(--display); color: var(--pav); font-size: clamp(54px, 16vw, 76px); line-height: 1; }
+  /* The big play button on the first screen, so nobody misses the music */
+  .bigplay {
+    justify-self: center; margin-top: 12px; font: inherit; font-weight: 800; font-size: 21px; line-height: 1.3;
+    border: 0; border-radius: 99px; cursor: pointer; padding: 16px 30px; text-shadow: none;
+    background: #d62839; color: #fff6f1; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    position: relative;
+  }
+  .bigplay::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #fff6f1;
+    opacity: 0; animation: beckon 1.8s ease-out infinite; pointer-events: none;
+  }
+  .bigplay[aria-pressed="true"] { background: rgba(255, 246, 241, .94); color: #6f1424; font-size: 17px; padding: 12px 24px; }
+  .bigplay[aria-pressed="true"]::after { animation: none; }
+  .bigplay:focus-visible { outline: 3px solid #fff6f1; outline-offset: 4px; }
+  @keyframes beckon { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.22, 1.5); } }
+  @media (prefers-reduced-motion: reduce) { .bigplay::after { animation: none; } }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; text-shadow: none; }
   .pills > * {
     background: rgba(248, 214, 211, .88); color: var(--cream); text-decoration: none; font-weight: 600; font-size: 16px;
@@ -320,6 +336,7 @@
             <h1>Christmas <span>Lunch</span></h1>
             <div class="when">Friday 25 December, from 1pm</div>
             <div class="where">76 New Canterbury Road, Petersham</div>
+            <button type="button" class="bigplay" id="bigPlay" aria-pressed="false">▶ Play the music</button>
           </div>
         </div>
         <div class="cap centre" data-from="0.56" data-to="0.97">
@@ -564,21 +581,25 @@
   show(fromHash());
 
   // ---- Music ----------------------------------------------------------------------
-  const song = $("song"), btn = $("musicBtn");
+  const song = $("song"), btn = $("musicBtn"), big = $("bigPlay");
   const set = on => {
     btn.textContent = on ? "❚❚" : "♪";
     btn.setAttribute("aria-pressed", String(on));
     btn.setAttribute("aria-label", on ? "Pause the music" : "Play Christmas music");
+    big.textContent = on ? "❚❚ Pause the music" : "▶ Play the music";
+    big.setAttribute("aria-pressed", String(on));
   };
   let userStopped = false;
-  btn.addEventListener("click", e => {
+  const toggle = e => {
     e.stopPropagation();
     if (song.paused) { userStopped = false; song.play().catch(() => set(false)); }
     else { userStopped = true; song.pause(); }
-  });
+  };
+  btn.addEventListener("click", toggle);
+  big.addEventListener("click", toggle);
   // Try to start straight away; if the browser blocks sound, start on the first tap or scroll-touch.
   const kick = e => {
-    if (btn.contains(e.target) || (e.target.closest && e.target.closest(".clips"))) return;
+    if (btn.contains(e.target) || big.contains(e.target) || (e.target.closest && e.target.closest(".clips"))) return;
     removeEventListener("pointerdown", kick, true);
     removeEventListener("keydown", kick, true);
     if (song.paused && !userStopped) song.play().catch(() => {});
