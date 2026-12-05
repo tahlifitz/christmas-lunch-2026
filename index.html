@@ -252,13 +252,13 @@
 
   // What the second box asks, by dish.
   const ASK = {
-    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?", "Sides": "What side?", "Meats": "Which meat?",
+    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?", "Sides": "What side?", "Meats": "Which meat?", "Seafood": "What seafood?",
     "Dessert": "Which dessert?", "Charcuterie": "Anything in particular?",
     "Soft drinks": "Which ones?", "Bread": "What kind?"
   };
   const ask = dish => ASK[dish] || "What are you bringing? (optional)";
-  // Dishes that need no second box (prawns are prawns).
-  const NO_DETAILS = new Set(["Prawns"]);
+  // Dishes that need no second box (none at the moment).
+  const NO_DETAILS = new Set([]);
   const key = (id, field) => id + ":" + field;
 
   function makeInput(row, field, opts) {
