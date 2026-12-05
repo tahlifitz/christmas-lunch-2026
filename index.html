@@ -110,6 +110,20 @@
   @media (max-width: 480px) { .add { grid-template-columns: 1fr 1fr; } .add button { grid-column: 1 / -1; } }
   .add button { background: var(--gold); color: #fff3ef; }
 
+  /* "+ Add another" under each dish: opens a one-line form that adds one more spot to that dish */
+  .more {
+    grid-column: 1 / -1; justify-self: start; background: transparent; color: var(--gold);
+    padding: 8px 4px; font-size: 14px; border-radius: 8px;
+  }
+  .more:hover { text-decoration: underline; }
+  .draft {
+    grid-column: 1 / -1; display: grid; gap: 8px; align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  }
+  .draft input[type=text] { font-size: 15.5px; padding: 9px 10px; }
+  .draft button { background: var(--gold); color: #fff3ef; padding: 9px 14px; }
+  .draft[hidden], .more[hidden] { display: none; }
+
   .note {
     background: var(--cherry); color: var(--cherry-ink); border-radius: 16px; padding: 16px 18px;
     display: grid; gap: 4px;
@@ -168,7 +182,7 @@
     <p id="progressText">Loading the list…</p>
   </div>
 
-  <p class="hint">Type your name next to anything you're bringing, and what exactly in the box underneath (which cocktail, what kind of salad). It all saves by itself.</p>
+  <p class="hint">Type your name next to anything you're bringing, and what exactly in the box underneath (which cocktail, what kind of salad). It all saves by itself. Spot already taken? Tap "+ Add another" under it.</p>
 
   <section>
     <h2>Arrival <small>1pm</small></h2>
@@ -238,7 +252,7 @@
 
   // What the second box asks, by dish.
   const ASK = {
-    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?", "Sides": "What side?",
+    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?", "Sides": "What side?", "Meats": "Which meat?",
     "Dessert": "Which dessert?", "Charcuterie": "Anything in particular?",
     "Soft drinks": "Which ones?", "Bread": "What kind?"
   };
@@ -283,12 +297,55 @@
       title.append(label, count);
       const entries = document.createElement("div");
       entries.className = "entries";
-      li.append(title, entries);
+      const more = document.createElement("button");
+      more.type = "button"; more.className = "more"; more.textContent = "+ Add another";
+      more.setAttribute("aria-label", "Add another spot for " + row.dish);
+      const draft = makeDraft(row.section, row.dish, more);
+      li.append(title, entries, draft, more);
       $("list-" + row.section).appendChild(li);
       g = { li, count, entries };
       groups.set(gk, g);
     }
     return g;
+  }
+
+  // The one-line form behind "+ Add another": name + details, and it adds a new spot to that dish.
+  function makeDraft(section, dish, more) {
+    const form = document.createElement("form");
+    form.className = "draft"; form.hidden = true; form.autocomplete = "off";
+    const name = document.createElement("input");
+    name.type = "text"; name.maxLength = 40; name.placeholder = "Your name";
+    name.setAttribute("aria-label", "Your name, to add another " + dish);
+    const note = document.createElement("input");
+    note.type = "text"; note.maxLength = 80; note.placeholder = ask(dish); note.className = "note-input";
+    note.setAttribute("aria-label", "What exactly for " + dish);
+    if (NO_DETAILS.has(dish)) note.style.display = "none";
+    const go = document.createElement("button");
+    go.type = "submit"; go.textContent = "Add";
+    form.append(name, note, go);
+    more.addEventListener("click", () => {
+      try { name.value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+      form.hidden = false; more.hidden = true;
+      (name.value && note.style.display !== "none" ? note : name).focus();
+    });
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const who = name.value.trim();
+      if (!who) { name.focus(); toast("Pop your name in"); return; }
+      go.disabled = true;
+      try {
+        const r = await fetch(API, {
+          method: "POST", headers: { ...HEAD, Prefer: "return=minimal" },
+          body: JSON.stringify({ section, dish, name: who, note: note.value.trim(), added_by_guest: true })
+        });
+        if (!r.ok) throw new Error(r.status);
+        remember(who);
+        toast(`Thanks ${who}! Added to ${dish}`);
+        name.value = ""; note.value = ""; form.hidden = true; more.hidden = false;
+      } catch (e) { toast("That didn't save. Check your connection and try again."); }
+      go.disabled = false; load();
+    });
+    return form;
   }
 
   function makeRow(row) {
