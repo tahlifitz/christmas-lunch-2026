@@ -238,11 +238,13 @@
 
   // What the second box asks, by dish.
   const ASK = {
-    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?",
-    "Dessert": "Which dessert?", "Charcuterie": "Anything in particular?", "Prawns": "How many?",
+    "Cocktails": "Which cocktail?", "Nibbles": "What nibbles?", "Salad": "What kind of salad?", "Sides": "What side?",
+    "Dessert": "Which dessert?", "Charcuterie": "Anything in particular?",
     "Soft drinks": "Which ones?", "Bread": "What kind?"
   };
   const ask = dish => ASK[dish] || "What are you bringing? (optional)";
+  // Dishes that need no second box (prawns are prawns).
+  const NO_DETAILS = new Set(["Prawns"]);
   const key = (id, field) => id + ":" + field;
 
   function makeInput(row, field, opts) {
@@ -301,6 +303,7 @@
     box.append(input, tick);
     const note = makeInput(row, "note", { max: 80, placeholder: ask(row.dish), label: "What exactly for " + row.dish });
     note.className = "note-input";
+    if (NO_DETAILS.has(row.dish) && !row.note) note.style.display = "none";
     entry.append(box, note);
     g.entries.appendChild(entry);
     els.set(row.id, { entry, group: groupKey(row), inputs: { name: input, note } });
@@ -343,12 +346,17 @@
     const value = el.inputs[field].value.trim();
     if (value === (row[field] || "")) { el.entry.classList.toggle("filled", !!el.inputs.name.value.trim()); return; }
     saving.add(k); el.entry.classList.add("saving");
+    // Taking your name off a dish also clears what you wrote in its details box.
+    const wipe = field === "name" && !value;
+    if (wipe) { const nk = key(id, "note"); clearTimeout(timers.get(nk)); timers.delete(nk); }
     try {
       const r = await fetch(API + "?id=eq." + id, {
-        method: "PATCH", headers: { ...HEAD, Prefer: "return=minimal" }, body: JSON.stringify({ [field]: value })
+        method: "PATCH", headers: { ...HEAD, Prefer: "return=minimal" },
+        body: JSON.stringify(wipe ? { name: "", note: "" } : { [field]: value })
       });
       if (!r.ok) throw new Error(r.status);
       row[field] = value;
+      if (wipe) { row.note = ""; el.inputs.note.value = ""; }
       if (field === "name") {
         remember(value);
         if (value) toast(`Thanks ${value}! ${row.dish} is on you`);

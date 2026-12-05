@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f8d6d3">
 <meta property="og:title" content="You're invited: Christmas Lunch">
-<meta property="og:description" content="Friday 25 December, from 1pm. Bring a plate, a Bad Santa gift and your best karaoke voice.">
+<meta property="og:description" content="Friday 25 December, from 1pm. Bring some food, a Bad Santa gift and some karaoke songs.">
 <title>Christmas Lunch 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,7 +94,7 @@
   }
 
   /* ---------- The fly-through: scroll moves you through the house ---------- */
-  .fly { position: relative; height: 1110vh; margin-top: calc(-1 * var(--head)); }
+  .fly { position: relative; height: 1390vh; margin-top: calc(-1 * var(--head)); }
   .stage {
     position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--night-sky);
   }
@@ -126,6 +126,11 @@
     border-radius: 99px; padding: 8px 14px; box-shadow: inset 0 0 0 1px rgba(247, 236, 220, .18);
   }
   .pills a { box-shadow: inset 0 0 0 1.5px var(--gold); }
+  /* Bring list over the hallway scene: big enough to read at a glance while scrolling */
+  .bring-pills { gap: 10px; }
+  .bring-pills > * { font-size: clamp(19px, 5.6vw, 23px); line-height: 1.25; padding: 10px 18px; }
+  .bring-pills .two { border-radius: 24px; line-height: 1.42; }
+  .bring-pills small { display: block; font-size: 15px; font-weight: 400; line-height: 1.4; }
   .eyebrow { font-weight: 600; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
   h1 {
     font-family: var(--display); font-weight: 400; margin: 0; line-height: .95; color: var(--cream);
@@ -144,7 +149,8 @@
 
   /* After the fly-through: still night outside */
   .after { background: linear-gradient(#2a0812 0, var(--pine) 110px); }
-  .after .scene:first-child { padding-top: 132px; }
+  /* A good pause of blush before the clips, so a fast flick out of the fly-through lands above them, not half way down. */
+  .after .scene:first-child { padding-top: max(132px, 50vh); }
   h2.plain.us { font-family: var(--display); font-size: 34px; line-height: 1.05; color: var(--pav); margin: 0; font-weight: 400; }
 
   /* ---------- Scenes ---------- */
@@ -302,8 +308,8 @@
 
     <section class="fly" id="fly">
       <div class="stage">
-        <img class="shot" src="media/scene4.jpg?v=5" alt="Our backyard at night: the fire bowl lit, friends singing karaoke by the fire bowl, one long table and festoon lights overhead" style="transform-origin: 58% 45%">
-        <img class="shot" src="media/scene3.jpg" alt="The Christmas lunch table, with doors open to the garden" style="transform-origin: 50% 26%">
+        <img class="shot" src="media/scene4.jpg?v=6" alt="Our backyard at night: the fire bowl lit, friends singing karaoke by the fire bowl, one long table and festoon lights overhead" style="transform-origin: 58% 45%">
+        <img class="shot" src="media/scene3.jpg?v=2" alt="One very long Christmas lunch table covered in food, with doors open to the garden" style="transform-origin: 50% 26%">
         <img class="shot" src="media/scene2.jpg" alt="The hallway, with the Christmas tree and a glowing doorway" style="transform-origin: 48.5% 51%">
         <img class="shot" src="media/scene1.jpg" alt="The front door, with a wreath and fairy lights" style="transform-origin: 50% 64%">
         <div class="scrim"></div>
@@ -321,13 +327,13 @@
         </div>
         <div class="cap" data-from="1.10" data-to="1.92">
           <div class="cap-in">
-            <div class="eyebrow">Bring</div>
-            <div class="pills">
-              <span>Your own drinks</span>
-              <a href="#food" data-tab="food">A plate to share</a>
+            <div class="big">Bring</div>
+            <div class="pills bring-pills">
+              <span>Some drinks</span>
+              <a href="#food" data-tab="food">Some food</a>
               <a href="#santa" data-tab="santa">A Bad Santa gift</a>
-              <span>Fun</span>
-              <span>Your best karaoke voice</span>
+              <span class="two">An adventurous spirit <small>(not sure why but it will be fun)</small></span>
+              <span>Some karaoke songs</span>
             </div>
           </div>
         </div>
@@ -405,11 +411,11 @@
         <div><dt>Where</dt><dd>76 New Canterbury Road, Petersham</dd></div>
         <div><dt>Bring</dt><dd>
           <ul>
-            <li>Your own drinks</li>
-            <li>A plate to share (<a href="#food" data-tab="food">claim one in Food</a>)</li>
+            <li>Some drinks</li>
+            <li>Some food (<a href="#food" data-tab="food">claim a dish in Food</a>)</li>
             <li>A Bad Santa gift (<a href="#santa" data-tab="santa">see the rules</a>)</li>
-            <li>Fun</li>
-            <li>Your best karaoke voice</li>
+            <li>An adventurous spirit (not sure why but it will be fun)</li>
+            <li>Some karaoke songs</li>
           </ul>
         </dd></div>
         <div><dt>1pm</dt><dd><b>Cocktails and nibbles on arrival</b>Charcuterie, prawns and nibbles.</dd></div>
@@ -424,7 +430,7 @@
   </div>
 
   <div class="panel panel-pad wrap" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
-    <iframe id="foodFrame" title="Food sign-up" src="../?embed=1&v=202612040710" scrolling="no"></iframe>
+    <iframe id="foodFrame" title="Food sign-up" src="../?embed=1&v=202612051600" scrolling="no"></iframe>
   </div>
 
   <div class="panel panel-pad wrap" id="panel-santa" role="tabpanel" aria-labelledby="tab-santa" hidden>
@@ -503,7 +509,7 @@
   const cue = document.querySelector(".cue");
   const N = shots.length, ZOOM = 4.2, FADE = 0.05;
   // How much scrolling each scene gets. The lunch table (1pm and 4ish) gets extra so the words can be read.
-  const WEIGHT = [1, 1, 2.3, 1], TOTAL = WEIGHT.reduce((a, b) => a + b, 0);
+  const WEIGHT = [1, 1, 3.8, 1], TOTAL = WEIGHT.reduce((a, b) => a + b, 0);
   function sceneAt(f) {
     let x = f * TOTAL;
     for (let i = 0; i < WEIGHT.length; i++) { if (x <= WEIGHT[i]) return i + x / WEIGHT[i]; x -= WEIGHT[i]; }
